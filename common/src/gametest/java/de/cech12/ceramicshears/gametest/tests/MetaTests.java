@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
 import de.cech12.ceramicshears.gametest.CeramicShearsGameTests;
 import de.cech12.ceramicshears.gametest.Platforms;
+import de.cech12.ceramicshears.platform.Services;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -25,6 +26,7 @@ public final class MetaTests {
     public static void register(CeramicShearsGameTests.TestCollector tests) {
         tests.add("meta/every_test_function_has_an_instance", MetaTests::everyTestFunctionHasAnInstance);
         tests.add("meta/platform_name_matches_the_loader", MetaTests::platformNameMatchesTheLoader);
+        tests.add("meta/platform_services", MetaTests::platformServices);
     }
 
     /**
@@ -74,6 +76,22 @@ public final class MetaTests {
                 .filter(entry -> classExists(entry.getValue())).map(Map.Entry::getKey).toList();
         helper.assertValueEqual(running.size(), 1, "number of detected loaders " + running);
         helper.assertValueEqual(Platforms.current(), running.getFirst(), "platform name");
+        helper.succeed();
+    }
+
+    /** Loaded mods and the environment are detected. A service without implementation fails with its name in the message. */
+    public static void platformServices(GameTestHelper helper) {
+        helper.assertTrue(Services.PLATFORM.isModLoaded("ceramicshears"), "the mod itself is not detected as loaded");
+        helper.assertTrue(!Services.PLATFORM.isModLoaded("ceramicshears_unknown_mod"), "an unknown mod is detected as loaded");
+        helper.assertTrue(Services.PLATFORM.isDevelopmentEnvironment(), "the development environment is not detected");
+        helper.assertValueEqual(Services.PLATFORM.getEnvironmentName(), "development", "environment name");
+        String message = "";
+        try {
+            Services.load(MetaTests.class);
+        } catch (NullPointerException e) {
+            message = String.valueOf(e.getMessage());
+        }
+        helper.assertTrue(message.contains(MetaTests.class.getName()), "a missing service is not reported with its name: " + message);
         helper.succeed();
     }
 

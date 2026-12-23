@@ -23,6 +23,7 @@ public final class DurabilityTests {
 
     public static void register(CeramicShearsGameTests.TestCollector tests) {
         tests.add("durability/default_value", DurabilityTests::defaultValue);
+        tests.add("durability/default_while_config_is_not_loaded", DurabilityTests::defaultWhileConfigIsNotLoaded);
         tests.add("durability/custom_value", DurabilityTests::customValue);
         tests.add("durability/maximum_value", DurabilityTests::maximumValue);
         tests.add("durability/above_maximum_is_limited", DurabilityTests::aboveMaximumIsLimited);
@@ -57,6 +58,15 @@ public final class DurabilityTests {
         // same values as vanilla shears: damage 0 and the max damage of the config
         helper.assertValueEqual(TestUtils.ceramicShears().get(DataComponents.DAMAGE), new ItemStack(Items.SHEARS).get(DataComponents.DAMAGE), "damage component of new ceramic shears");
         helper.assertValueEqual(TestUtils.ceramicShears().get(DataComponents.MAX_DAMAGE), DOCUMENTED_DEFAULT, "max damage component of new ceramic shears");
+        helper.succeed();
+    }
+
+    /** Environment "durability_200": while the config is not loaded (Forge, NeoForge), the default is used instead of crashing. */
+    public static void defaultWhileConfigIsNotLoaded(GameTestHelper helper) {
+        int[] durability = new int[1];
+        boolean unloaded = GameTestPlatform.INSTANCE.whileConfigIsNotLoaded(() -> durability[0] = Services.CONFIG.getDurability());
+        helper.assertValueEqual(durability[0], unloaded ? DOCUMENTED_DEFAULT : 200, "durability without loaded config");
+        helper.assertValueEqual(Services.CONFIG.getDurability(), 200, "durability after loading the config again");
         helper.succeed();
     }
 

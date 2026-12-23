@@ -5,6 +5,7 @@ import de.cech12.ceramicshears.platform.NeoforgeConfigHelper;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.config.IConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -42,6 +43,27 @@ public final class NeoforgeGameTestAdapter implements IGameTestPlatform {
             return durabilityValue().getDefault();
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Cannot read durability config", e);
+        }
+    }
+
+    @Override
+    public boolean whileConfigIsNotLoaded(Runnable code) {
+        try {
+            Field specField = NeoforgeConfigHelper.class.getDeclaredField("SERVER_CONFIG");
+            specField.setAccessible(true);
+            ModConfigSpec spec = (ModConfigSpec) specField.get(null);
+            Field configField = ModConfigSpec.class.getDeclaredField("loadedConfig");
+            configField.setAccessible(true);
+            IConfigSpec.ILoadedConfig loaded = (IConfigSpec.ILoadedConfig) configField.get(spec);
+            spec.acceptConfig(null);
+            try {
+                code.run();
+            } finally {
+                spec.acceptConfig(loaded);
+            }
+            return true;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot unload the config", e);
         }
     }
 
