@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "ceramicshears:durability/other_items_keep_their_durability",
+  "environment": "ceramicshears:durability_200",
+  "structure": "ceramicshears:platform",
+  "max_ticks": 100
+}
