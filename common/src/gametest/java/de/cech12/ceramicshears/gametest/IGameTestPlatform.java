@@ -24,4 +24,13 @@ public interface IGameTestPlatform {
      */
     int defaultDurability();
 
+    /**
+     * Runs code while the config is not loaded, like in the main menu or while the game starts (Forge, NeoForge). On
+     * Fabric the config is always loaded, so the code runs with the current config there.
+     *
+     * @param code code to run
+     * @return true if the config was not loaded while the code ran
+     */
+    boolean whileConfigIsNotLoaded(Runnable code);
+
 }
