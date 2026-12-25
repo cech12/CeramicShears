@@ -5,6 +5,7 @@ import de.cech12.ceramicshears.gametest.TestUtils;
 import de.cech12.ceramicshears.gametest.CeramicShearsGameTests;
 import de.cech12.ceramicshears.platform.Services;
 import de.cech12.ceramicshears.platform.services.IConfigHelper;
+import java.util.Map;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.Items;
@@ -25,6 +26,7 @@ public final class DurabilityTests {
         tests.add("durability/default_value", DurabilityTests::defaultValue);
         tests.add("durability/default_while_config_is_not_loaded", DurabilityTests::defaultWhileConfigIsNotLoaded);
         tests.add("durability/custom_value", DurabilityTests::customValue);
+        tests.add("durability/other_items_keep_their_durability", DurabilityTests::otherItemsKeepTheirDurability);
         tests.add("durability/maximum_value", DurabilityTests::maximumValue);
         tests.add("durability/above_maximum_is_limited", DurabilityTests::aboveMaximumIsLimited);
         tests.add("durability/zero_makes_shears_unbreakable", DurabilityTests::zeroMakesShearsUnbreakable);
@@ -73,6 +75,22 @@ public final class DurabilityTests {
     /** Environment "durability_200": a custom durability is used as max damage. */
     public static void customValue(GameTestHelper helper) {
         assertMaxDamage(helper, TestUtils.ceramicShears(), 200);
+        helper.succeed();
+    }
+
+    /** Environment "durability_200": the configured durability is only used for ceramic shears. */
+    public static void otherItemsKeepTheirDurability(GameTestHelper helper) {
+        Map.of(Items.SHEARS, 238, Items.IRON_PICKAXE, 250, Items.ELYTRA, 432).forEach((item, maxDamage) -> {
+            ItemStack stack = new ItemStack(item);
+            helper.assertTrue(stack.isDamageableItem() && stack.has(DataComponents.MAX_DAMAGE), item + " is not damageable");
+            helper.assertValueEqual(stack.getMaxDamage(), maxDamage, "max damage of " + item);
+            helper.assertValueEqual(stack.get(DataComponents.MAX_DAMAGE), maxDamage, "max damage component of " + item);
+            stack.setDamageValue(7);
+            helper.assertValueEqual(stack.getDamageValue(), 7, "damage of " + item);
+        });
+        ItemStack stick = new ItemStack(Items.STICK);
+        helper.assertTrue(!stick.isDamageableItem() && !stick.has(DataComponents.MAX_DAMAGE) && !stick.has(DataComponents.DAMAGE), "sticks are damageable");
+        helper.assertValueEqual(stick.getMaxDamage(), 0, "max damage of a stick");
         helper.succeed();
     }
 

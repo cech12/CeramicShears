@@ -144,6 +144,7 @@ config (`Services.CONFIG.getDurability()`).
 | New shears have the damage component 0 and the configured max damage like vanilla shears, also for direct component access (e.g. the `minecraft:damage` item predicate) | `durability/default_value` |
 | Default 179, read from the config definition of the loader (config spec on Forge/NeoForge, config class on Fabric), not only from the test environment | `durability/default_value` |
 | Custom value (200) | `durability/custom_value` |
+| Other items keep their own durability | `durability/other_items_keep_their_durability` |
 | While the config is not loaded (main menu, game start; Forge and NeoForge) the default is used instead of crashing | `durability/default_while_config_is_not_loaded` |
 | Maximum value 10000 | `durability/maximum_value` |
 | Values above 10000 are limited to 10000 | `durability/above_maximum_is_limited` |
@@ -207,6 +208,7 @@ config file. On Forge, setting the value also saves the server config file in `f
 | Feature | Test(s) |
 |---|---|
 | Pumpkins can be carved (fixed 1.17.1-1.5.0.1) | `block/carves_pumpkin` |
+| Pumpkins, beehives and sheep do not react to other items | `block/other_items_are_no_shears` |
 | Full beehives and bee nests can be harvested (fixed 1.17.1-1.5.0.1) | `block/harvests_full_beehives` |
 | Beehives and bee nests that are not full (honey level 0 - 4) are not harvested and the shears are not damaged | `block/does_not_harvest_beehives_without_honey` |
 | Cutting a tripwire disarms it (fixed 1.17.1-1.5.0.1) | `block/disarms_tripwire`, control test `block/tripwire_triggers_without_shears` |
