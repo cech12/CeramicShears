@@ -30,4 +30,10 @@ public final class FabricGameTestAdapter implements ModInitializer, IGameTestPla
         return new FabricConfigHelper().DURABILITY;
     }
 
+    @Override
+    public boolean whileConfigIsNotLoaded(Runnable code) {
+        code.run();
+        return false;
+    }
+
 }
