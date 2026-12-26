@@ -1,15 +1,12 @@
 package de.cech12.ceramicshears;
 
 import de.cech12.ceramicshears.item.CeramicShearsItem;
-import net.minecraft.core.dispenser.ShearsDispenseItemBehavior;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -38,15 +35,6 @@ public class NeoforgeCeramicShearsMod {
     public NeoforgeCeramicShearsMod(IEventBus modEventBus) {
         ITEMS.register(modEventBus);
         CommonLoader.init();
-    }
-
-    /**
-     * Registers the dispense behaviour of the ceramic shears.
-     * @param event FMLCommonSetupEvent
-     */
-    @SubscribeEvent
-    public static void registerDispenseBehavior(FMLCommonSetupEvent event) {
-        DispenserBlock.registerBehavior(CERAMIC_SHEARS.get(), new ShearsDispenseItemBehavior());
     }
 
     /**

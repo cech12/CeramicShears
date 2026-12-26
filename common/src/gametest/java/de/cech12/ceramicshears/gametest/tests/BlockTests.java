@@ -207,7 +207,7 @@ public final class BlockTests {
     private static final long[] LOOT_SEEDS = LongStream.rangeClosed(1, 16).map(i -> i * 0x9E3779B97F4A7C15L).toArray();
 
     /**
-     * All vanilla blocks whose loot tables check for shears (data/minecraft/loot_table/blocks of 26.3) and the item they
+     * All vanilla blocks whose loot tables check for shears (data/minecraft/loot_table/blocks of 26.4.1) and the item they
      * drop with shears. With shears the drop of these blocks is not random, only the drops without shears are (leaves,
      * grass, dead bush, vines). The test fails if this list does not match the vanilla loot tables that mention shears,
      * so a new Minecraft version with new shears blocks is noticed.

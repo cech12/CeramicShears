@@ -2,6 +2,7 @@ package de.cech12.ceramicshears.item;
 
 import de.cech12.ceramicshears.platform.Services;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShearsItem;
 
@@ -14,7 +15,8 @@ public class CeramicShearsItem extends ShearsItem {
      * Constructs a CeramicShearsItem by configure it to stack to one item.
      */
     public CeramicShearsItem(Properties properties) {
-        super(properties.stacksTo(1).component(DataComponents.TOOL, ShearsItem.createToolProperties()));
+        super(properties.stacksTo(1).delayedComponent(DataComponents.TOOL, ShearsItem::createToolProperties)
+                .dispensed(DispenseBehaviorIds.SHEARS));
     }
 
     /**
