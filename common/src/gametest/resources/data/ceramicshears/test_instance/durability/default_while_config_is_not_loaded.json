@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "ceramicshears:durability/default_while_config_is_not_loaded",
+  "environment": "ceramicshears:durability_200",
+  "structure": "ceramicshears:platform",
+  "max_ticks": 100
+}

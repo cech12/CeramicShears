@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.config.IConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -50,6 +51,27 @@ public final class NeoforgeGameTestAdapter implements IGameTestPlatform {
     @Override
     public int burnTime(ServerLevel level, ItemStack stack) {
         return stack.getBurnTime(null, level.fuelValues());
+    }
+
+    @Override
+    public boolean whileConfigIsNotLoaded(Runnable code) {
+        try {
+            Field specField = NeoforgeConfigHelper.class.getDeclaredField("SERVER_CONFIG");
+            specField.setAccessible(true);
+            ModConfigSpec spec = (ModConfigSpec) specField.get(null);
+            Field configField = ModConfigSpec.class.getDeclaredField("loadedConfig");
+            configField.setAccessible(true);
+            IConfigSpec.ILoadedConfig loaded = (IConfigSpec.ILoadedConfig) configField.get(spec);
+            spec.acceptConfig(null);
+            try {
+                code.run();
+            } finally {
+                spec.acceptConfig(loaded);
+            }
+            return true;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot unload the config", e);
+        }
     }
 
     private static ModConfigSpec.IntValue durabilityValue() throws ReflectiveOperationException {

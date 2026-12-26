@@ -1,5 +1,6 @@
 package de.cech12.ceramicshears.gametest;
 
+import com.electronwill.nightconfig.core.CommentedConfig;
 import de.cech12.ceramicshears.platform.ForgeConfigHelper;
 import net.minecraft.core.registries.Registries;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -58,6 +59,25 @@ public final class ForgeGameTestAdapter implements IGameTestPlatform {
             return ((ForgeConfigSpec.IntValue) staticField("DURABILITY")).getDefault();
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Cannot read durability config", e);
+        }
+    }
+
+    @Override
+    public boolean whileConfigIsNotLoaded(Runnable code) {
+        try {
+            ForgeConfigSpec spec = (ForgeConfigSpec) staticField("SERVER_CONFIG");
+            Field configField = ForgeConfigSpec.class.getDeclaredField("childConfig");
+            configField.setAccessible(true);
+            CommentedConfig loaded = (CommentedConfig) configField.get(spec);
+            spec.setConfig(null);
+            try {
+                code.run();
+            } finally {
+                spec.setConfig(loaded);
+            }
+            return true;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot unload the config", e);
         }
     }
 
