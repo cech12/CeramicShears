@@ -7,6 +7,8 @@ import de.cech12.ceramicshears.gametest.KnownIssues;
 import de.cech12.ceramicshears.gametest.Platforms;
 import de.cech12.ceramicshears.gametest.TestUtils;
 import de.cech12.ceramicshears.gametest.CeramicShearsGameTests;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -50,6 +52,7 @@ public final class BlockTests {
 
     public static void register(CeramicShearsGameTests.TestCollector tests) {
         tests.add("block/carves_pumpkin", BlockTests::carvesPumpkin);
+        tests.add("block/other_items_are_no_shears", BlockTests::otherItemsAreNoShears);
         tests.add("block/harvests_full_beehives", BlockTests::harvestsFullBeehives);
         tests.add("block/does_not_harvest_beehives_without_honey", BlockTests::doesNotHarvestBeehivesWithoutHoney);
         tests.add("block/disarms_tripwire", BlockTests::disarmsTripwire);
@@ -399,6 +402,24 @@ public final class BlockTests {
             helper.assertItemEntityPresent(state.getBlock().asItem(), pos, 1.5);
         });
         TestUtils.assertDamage(helper, player.getMainHandItem(), blocks.size(), "after breaking " + blocks.size() + " blocks");
+        helper.succeed();
+    }
+
+    /** Pumpkins, beehives and sheep only react to shears, not to every item. */
+    public static void otherItemsAreNoShears(GameTestHelper helper) {
+        BlockPos hive = TestUtils.CENTER.west(2);
+        helper.setBlock(TestUtils.CENTER, Blocks.PUMPKIN);
+        helper.setBlock(hive, Blocks.BEEHIVE.defaultBlockState().setValue(BeehiveBlock.HONEY_LEVEL, BeehiveBlock.MAX_HONEY_LEVELS));
+        var sheep = helper.spawnWithNoFreeWill(EntityTypes.SHEEP, TestUtils.CENTER.east(2));
+        for (var item : new net.minecraft.world.item.Item[]{Items.STICK, Items.IRON_PICKAXE}) {
+            ServerPlayer player = TestUtils.player(helper, GameType.SURVIVAL, new ItemStack(item));
+            helper.useBlock(TestUtils.CENTER, player);
+            helper.assertBlockPresent(Blocks.PUMPKIN, TestUtils.CENTER);
+            helper.useBlock(hive, player);
+            helper.assertBlockProperty(hive, BeehiveBlock.HONEY_LEVEL, BeehiveBlock.MAX_HONEY_LEVELS);
+            player.interactOn(sheep, InteractionHand.MAIN_HAND, sheep.position());
+            helper.assertTrue(!sheep.isSheared(), "a sheep was sheared with " + item);
+        }
         helper.succeed();
     }
 
