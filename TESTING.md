@@ -39,7 +39,8 @@ GameTests (Java 21 toolchain is provisioned by Gradle):
 ```
 
 The task fails if a test fails or if no test was found. A JUnit report is written to
-`<loader>/build/gametest-report.xml`, logs are in `<loader>/runs/gametest/logs/`.
+`<loader>/build/gametest-report.xml`, logs are in `<loader>/runs/gametest/logs/`. The code coverage report is
+described [below](#code-coverage).
 
 Server start test (needs bash, Docker, curl and Python 3.11+; on Windows use WSL or Git Bash with Docker Desktop). The script is
 shared by all mods and lives in [cech12/MinecraftModActions](https://github.com/cech12/MinecraftModActions)
@@ -147,6 +148,8 @@ config (`Services.CONFIG.getDurability()`).
 | New shears have the damage component 0 and the configured max damage like vanilla shears, also for direct component access (e.g. the `minecraft:damage` item predicate) | `durability/default_value` |
 | Default 179, read from the config definition of the loader (config spec on Forge/NeoForge, config class on Fabric), not only from the test environment | `durability/default_value` |
 | Custom value (200) | `durability/custom_value` |
+| Other items keep their own durability | `durability/other_items_keep_their_durability` |
+| While the config is not loaded (main menu, game start; Forge and NeoForge) the default is used instead of crashing | `durability/default_while_config_is_not_loaded` |
 | Maximum value 10000 | `durability/maximum_value` |
 | Values above 10000 are limited to 10000 | `durability/above_maximum_is_limited` |
 | 0 makes the shears unbreakable (not damageable, no max damage) | `durability/zero_makes_shears_unbreakable` |
@@ -183,6 +186,7 @@ config file. On Forge, setting the value also saves the server config file in `f
 | A single enchanted shears is disenchanted in a grindstone, the damage is kept and no max damage is stored | `repair/grindstone_disenchants_single_shears` |
 | Like vanilla shears there is no repair material: an anvil does not repair them with any item | `repair/no_repair_material_like_vanilla_shears` |
 | Unbreakable shears (durability 0) cannot be combined (crafting grid, grindstone, anvil) | `repair/not_possible_when_unbreakable` |
+| Only ceramic shears lose the stored max damage after repairing, other items keep it | `repair/other_items_are_not_changed` |
 
 ### Shearing entities (right-click)
 
@@ -207,6 +211,7 @@ config file. On Forge, setting the value also saves the server config file in `f
 | Feature | Test(s) |
 |---|---|
 | Pumpkins can be carved (fixed 1.17.1-1.5.0.1) | `block/carves_pumpkin` |
+| Pumpkins, beehives and sheep do not react to other items | `block/other_items_are_no_shears` |
 | Full beehives and bee nests can be harvested (fixed 1.17.1-1.5.0.1) | `block/harvests_full_beehives` |
 | Beehives and bee nests that are not full (honey level 0 - 4) are not harvested and the shears are not damaged | `block/does_not_harvest_beehives_without_honey` |
 | Cutting a tripwire disarms it (fixed 1.17.1-1.5.0.1) | `block/disarms_tripwire`, control test `block/tripwire_triggers_without_shears` |
@@ -253,6 +258,7 @@ expected result on each loader, so a change of this behavior is noticed.
 | The config screen tooltip (Fabric) shows the real default (179) and range (0 - 10000) in every language that translates it | `resources/config_tooltip_shows_default_and_range` |
 | Every test function has a test instance that runs exactly this function | `meta/every_test_function_has_an_instance` |
 | The platform name of the mod names the running loader (fixed: the Fabric version reported "NeoForge") | `meta/platform_name_matches_the_loader` |
+| Loaded mods and the development environment are detected, a missing platform service is reported with its name | `meta/platform_services` |
 | The release jar starts on a dedicated server, with and without integrations (ModMenu on Fabric; Cloth Config is always installed as a required dependency) | server start test |
 
 ### Known issues (marked with `KnownIssues`)
@@ -268,6 +274,23 @@ uses and the complete version history up to 1.21.11). Vanilla behavior that does
 tested separately: pumpkin face direction, bees getting angry, sounds, the "used" statistic (carving a pumpkin counts
 for vanilla shears on all loaders, `PumpkinBlock` names `Items.SHEARS` directly; accepted), loot of chests and villager trades of vanilla
 shears.
+
+## Code coverage
+
+Every game test run measures the code coverage of the mod with JaCoCo and writes a report to
+`<loader>/build/reports/jacoco/gametest/html/index.html` (xml: `jacoco.xml` next to the `html` directory).
+
+| Loader | Lines | Branches |
+|---|---|---|
+| Fabric | 100.0 % (47 of 47) | 80.0 % (8 of 10) |
+| Forge | 100.0 % (59 of 59) | 81.2 % (13 of 16) |
+| NeoForge | 100.0 % (54 of 54) | 81.2 % (13 of 16) |
+
+Not measured: the config screen (`compat`) and mixins, because their code runs inside the Minecraft classes. They are
+tested anyway: most tests of shearing, repairing and loot tables fail without them.
+
+All lines are executed. The missing branches are the production environment (the tests always run in the development
+environment) and `removeStoredMaxDamage` with durability 0 (unbreakable shears cannot be repaired).
 
 ## Not tested automatically
 
