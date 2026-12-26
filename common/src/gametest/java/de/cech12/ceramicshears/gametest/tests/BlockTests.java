@@ -3,8 +3,6 @@ package de.cech12.ceramicshears.gametest.tests;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
 import de.cech12.ceramicshears.Constants;
-import de.cech12.ceramicshears.gametest.KnownIssues;
-import de.cech12.ceramicshears.gametest.Platforms;
 import de.cech12.ceramicshears.gametest.TestUtils;
 import de.cech12.ceramicshears.gametest.CeramicShearsGameTests;
 import net.minecraft.world.InteractionHand;
@@ -237,27 +235,19 @@ public final class BlockTests {
     );
 
     /**
-     * Blocks whose vanilla loot table Forge 65.x (26.2) does not replace with its shears tool action. They still name
-     * "minecraft:shears" directly, so only vanilla shears get the guaranteed drop (known issue, see
-     * {@link #dropsLikeVanillaShears}).
-     */
-    private static final Set<String> FORGE_UNREPLACED_SHEARS_LOOT = Set.of("twisting_vines_plant", "weeping_vines_plant");
-
-    /**
      * Every block of {@link #VANILLA_SHEARS_DROPS} drops the listed item with ceramic shears (leaves, grass, vines,
      * cobweb, ... drop themselves, tall grass drops short grass, ...). Every block state is rolled with every seed of
      * {@link #LOOT_SEEDS}: every dropped item must be the expected item, and a state must drop it with every seed or
      * with none (some states drop nothing, e.g. glow lichen without a face). Every block must drop it in at least one
      * state. The count is not checked. Fabric extends the vanilla shears conditions
-     * (MatchToolMixin), Forge/NeoForge use their shears tool action.
+     * (MatchToolMixin), Forge/NeoForge use their shears tool action. Forge misses the plant blocks of the twisting and
+     * weeping vines, so the mod replaces their loot tables on Forge.
      * <p>
      * Completeness: the vanilla blocks whose serialized loot table mentions shears must be exactly the blocks of
      * {@link #VANILLA_SHEARS_DROPS}. Forge/NeoForge replace the vanilla "match_tool" conditions for shears with their shears tool action
      * ("shears_dig"), which mentions shears as well. Blocks of other mods are not checked.
      */
     public static void dropsLikeVanillaShears(GameTestHelper helper) {
-        Set<String> knownIssueBlocks = Platforms.isForge() ? FORGE_UNREPLACED_SHEARS_LOOT : Set.of();
-        List<String> knownIssueProblems = new ArrayList<>();
         var level = helper.getLevel();
         var lootTables = level.getServer().reloadableRegistries();
         RegistryOps<JsonElement> ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
@@ -315,19 +305,17 @@ public final class BlockTests {
                             if (BuiltInRegistries.ITEM.getKey(drop.getItem()).equals(expectedItem)) {
                                 dropped = true;
                             } else {
-                                (knownIssueBlocks.contains(blockId.getPath()) ? knownIssueProblems : problems)
-                                        .add(state + " drops " + drops + " instead of " + expectedItem + " (seed " + seed + ")");
-                                addProblemBlock(problemBlocks, knownIssueBlocks, blockId);
+                                problems.add(state + " drops " + drops + " instead of " + expectedItem + " (seed " + seed + ")");
+                                problemBlocks.add(blockId.getPath());
                                 break;
                             }
                         }
                         (dropped ? seedsWithDrop : seedsWithoutDrop).add(seed);
                     }
                     if (!seedsWithDrop.isEmpty() && !seedsWithoutDrop.isEmpty()) {
-                        (knownIssueBlocks.contains(blockId.getPath()) ? knownIssueProblems : problems)
-                                .add(state + " drops " + expectedItem + " only randomly: with seeds " + seedsWithDrop
+                        problems.add(state + " drops " + expectedItem + " only randomly: with seeds " + seedsWithDrop
                                         + ", nothing with seeds " + seedsWithoutDrop);
-                        addProblemBlock(problemBlocks, knownIssueBlocks, blockId);
+                        problemBlocks.add(blockId.getPath());
                     }
                     droppedExpected |= !seedsWithDrop.isEmpty();
                 } catch (RuntimeException e) {
@@ -340,9 +328,8 @@ public final class BlockTests {
                 }
             }
             if (!droppedExpected) {
-                (knownIssueBlocks.contains(blockId.getPath()) ? knownIssueProblems : problems)
-                        .add(blockId + " never drops " + expectedItem);
-                addProblemBlock(problemBlocks, knownIssueBlocks, blockId);
+                problems.add(blockId + " never drops " + expectedItem);
+                problemBlocks.add(blockId.getPath());
             }
         }
         helper.assertTrue(errors.isEmpty(), errors.size() + " loot tables could not be evaluated: " + errors.stream().limit(10).toList());
@@ -354,16 +341,7 @@ public final class BlockTests {
                 + problems.stream().limit(10).toList());
         Constants.LOG.info("Checked the drops with ceramic shears of {} blocks ({} block states, {} seeds each) in {} ms", blocks, states,
                 LOOT_SEEDS.length, (System.nanoTime() - startTime) / 1_000_000);
-        KnownIssues.run(helper, "Forge 65.x (26.2): the loot tables of twisting_vines_plant and weeping_vines_plant are not replaced with the shears tool action and still name minecraft:shears directly", Set.of(Platforms.FORGE), () ->
-                helper.assertTrue(knownIssueProblems.isEmpty(), knownIssueProblems.size() + " unexpected drops with ceramic shears of "
-                        + FORGE_UNREPLACED_SHEARS_LOOT + ": " + knownIssueProblems.stream().limit(10).toList()));
-    }
-
-    /** Collects a block with an unexpected drop for the failure message, unless its problem is a known issue. */
-    private static void addProblemBlock(Set<String> problemBlocks, Set<String> knownIssueBlocks, Identifier blockId) {
-        if (!knownIssueBlocks.contains(blockId.getPath())) {
-            problemBlocks.add(blockId.getPath());
-        }
+        helper.succeed();
     }
 
     /** Sets a block without neighbor updates, so plants do not break on the stone floor. */
