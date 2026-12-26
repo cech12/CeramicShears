@@ -3,6 +3,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [this versioning scheme](https://gist.github.com/cech12/69319028e88c50349a6b044000a6607b).
 
+## [Unreleased]
+### Fixed
+- ceramic shears dropped the vines of the plant blocks of twisting and weeping vines only randomly, because Forge does not replace their loot tables with its shears tool action (Forge)
+- sheared mooshrooms dropped the shears instead of the mushrooms, workaround for a bug of Forge 62 - 64 that also affects vanilla shears (Forge)
+
 ## [26.1-4.0.1.2] - 2026-11-16
 ### Fixed
 - ceramic shears combined in a grindstone stored a fixed max durability, so later changes of the durability config did not apply to them; already affected shears follow the config again (found by the new game tests) (all loaders) https://github.com/cech12/WoodenShears/issues/51

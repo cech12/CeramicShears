@@ -5,7 +5,7 @@ plugins {
 }
 jar {
     manifest {
-        attributes["MixinConfigs"] = "${mod_id}.mixins.json" //"${mod_id}.mixins.json,${mod_id}.forge.mixins.json"
+        attributes["MixinConfigs"] = "${mod_id}.mixins.json,${mod_id}.forge.mixins.json"
     }
 }
 
@@ -30,7 +30,7 @@ minecraft {
     runs {
         configureEach {
             args "-mixin.config=${mod_id}.mixins.json"
-            //args "-mixin.config=${mod_id}.forge.mixins.json"
+            args "-mixin.config=${mod_id}.forge.mixins.json"
         }
         client {
             workingDir = file('runs/client')

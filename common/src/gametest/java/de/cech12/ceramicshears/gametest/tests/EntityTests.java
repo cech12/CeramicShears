@@ -1,7 +1,5 @@
 package de.cech12.ceramicshears.gametest.tests;
 
-import de.cech12.ceramicshears.gametest.KnownIssues;
-import de.cech12.ceramicshears.gametest.Platforms;
 import de.cech12.ceramicshears.gametest.TestUtils;
 import de.cech12.ceramicshears.gametest.CeramicShearsGameTests;
 import net.minecraft.advancements.AdvancementHolder;
@@ -34,7 +32,6 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -107,8 +104,8 @@ public final class EntityTests {
                     helper.assertEntityPresent(EntityType.COW);
                     TestUtils.assertDamage(helper, player.getMainHandItem(), 1, "after shearing a mooshroom");
                 })
-                .thenExecute(() -> KnownIssues.run(helper, "Forge 62.0.x - 64.x (26.1.x): sheared mooshrooms drop the shears instead of the mushrooms (MushroomCow#shearInternal adds the tool instead of the drop, also with vanilla shears), fixed in Forge 65.0.1 for 26.2", Set.of(Platforms.FORGE), () ->
-                        helper.assertItemEntityPresent(Items.RED_MUSHROOM)));
+                .thenExecute(() -> helper.assertItemEntityPresent(Items.RED_MUSHROOM))
+                .thenSucceed();
     }
 
     /** Shearing a brown mooshroom (own loot table) turns it into a cow and drops brown mushrooms. */
@@ -123,10 +120,11 @@ public final class EntityTests {
                     helper.assertEntityPresent(EntityType.COW);
                     TestUtils.assertDamage(helper, player.getMainHandItem(), 1, "after shearing a brown mooshroom");
                 })
-                .thenExecute(() -> KnownIssues.run(helper, "Forge 62.0.x - 64.x (26.1.x): sheared mooshrooms drop the shears instead of the mushrooms (MushroomCow#shearInternal adds the tool instead of the drop, also with vanilla shears), fixed in Forge 65.0.1 for 26.2", Set.of(Platforms.FORGE), () -> {
+                .thenExecute(() -> {
                     helper.assertItemEntityPresent(Items.BROWN_MUSHROOM);
                     helper.assertItemEntityNotPresent(Items.RED_MUSHROOM);
-                }));
+                })
+                .thenSucceed();
     }
 
     /** Shearing a snow golem removes its pumpkin. */

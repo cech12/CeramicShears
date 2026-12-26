@@ -1,7 +1,5 @@
 package de.cech12.ceramicshears.gametest.tests;
 
-import de.cech12.ceramicshears.gametest.KnownIssues;
-import de.cech12.ceramicshears.gametest.Platforms;
 import de.cech12.ceramicshears.gametest.TestUtils;
 import de.cech12.ceramicshears.gametest.CeramicShearsGameTests;
 import net.minecraft.core.BlockPos;
@@ -24,8 +22,6 @@ import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
-
-import java.util.Set;
 
 /**
  * Dispensers use ceramic shears like vanilla shears.
@@ -79,8 +75,8 @@ public final class DispenserTests {
                     helper.assertEntityNotPresent(EntityType.MOOSHROOM);
                     TestUtils.assertDamage(helper, dispenser.getItem(0), 1, "in dispenser after shearing a mooshroom");
                 })
-                .thenExecute(() -> KnownIssues.run(helper, "Forge 62.0.x - 64.x (26.1.x): sheared mooshrooms drop the shears instead of the mushrooms (MushroomCow#shearInternal adds the tool instead of the drop, also with vanilla shears), fixed in Forge 65.0.1 for 26.2", Set.of(Platforms.FORGE), () ->
-                        helper.assertItemEntityPresent(Items.RED_MUSHROOM)));
+                .thenExecute(() -> helper.assertItemEntityPresent(Items.RED_MUSHROOM))
+                .thenSucceed();
     }
 
     /** A dispenser shears a brown mooshroom (own loot table) and it drops brown mushrooms. */
@@ -95,10 +91,11 @@ public final class DispenserTests {
                     helper.assertEntityNotPresent(EntityType.MOOSHROOM);
                     TestUtils.assertDamage(helper, dispenser.getItem(0), 1, "in dispenser after shearing a brown mooshroom");
                 })
-                .thenExecute(() -> KnownIssues.run(helper, "Forge 62.0.x - 64.x (26.1.x): sheared mooshrooms drop the shears instead of the mushrooms (MushroomCow#shearInternal adds the tool instead of the drop, also with vanilla shears), fixed in Forge 65.0.1 for 26.2", Set.of(Platforms.FORGE), () -> {
+                .thenExecute(() -> {
                     helper.assertItemEntityPresent(Items.BROWN_MUSHROOM);
                     helper.assertItemEntityNotPresent(Items.RED_MUSHROOM);
-                }));
+                })
+                .thenSucceed();
     }
 
     public static void shearsSnowGolem(GameTestHelper helper) {

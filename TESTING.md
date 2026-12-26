@@ -243,7 +243,8 @@ name `minecraft:shears` directly.
 
 **Intended loader difference:** Forge and NeoForge replace the shears conditions of the vanilla loot tables with
 their shears tool action (`forge:can_tool_perform_action` / `neoforge:can_item_perform_ability`, `shears_dig`),
-which ceramic shears support as a shears item. Fabric has no such tool action and keeps the vanilla conditions, so the
+which ceramic shears support as a shears item. Forge misses the loot tables of `twisting_vines_plant`
+and `weeping_vines_plant`, so the mod replaces them on Forge in the same way. Fabric has no such tool action and keeps the vanilla conditions, so the
 mod adds ceramic shears to every `match_tool` condition that contains vanilla shears (`MatchToolMixin`). That is why a
 data pack that names `minecraft:shears` directly also accepts ceramic shears on Fabric, but not on Forge and NeoForge.
 This is not a bug: such data packs should use the tag, which works everywhere. The test checks the
@@ -263,10 +264,7 @@ expected result on each loader, so a change of this behavior is noticed.
 
 ### Known issues (marked with `KnownIssues`)
 
-| Issue | Test | Loaders |
-|---|---|---|
-| Forge 62.0.x - 64.x bug (26.1, 26.1.1 and 26.1.2): sheared mooshrooms drop the shears instead of the mushrooms (`MushroomCow#shearInternal` adds the tool instead of the drop, also with vanilla shears). No Forge version for 26.1.x fixes it, it was fixed in Forge 65.0.1 for 26.2 | `entity/shears_mooshroom`, `entity/shears_brown_mooshroom`, `dispenser/shears_mooshroom`, `dispenser/shears_brown_mooshroom` | Forge |
-| Forge 62.0.x - 64.x (26.1.x): the loot tables of `twisting_vines_plant` and `weeping_vines_plant` are not replaced with the shears tool action, so ceramic shears drop the vines only randomly (not fixed in any Forge version for 26.1.x and 26.2; in 26.3 the vanilla predicate `minecraft:tool/can_shear` solves it) | `block/drops_like_vanilla_shears` | Forge |
+Currently none.
 
 ### Checked against the Minecraft Wiki
 

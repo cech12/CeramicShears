@@ -22,11 +22,6 @@ public final class Platforms {
         return Services.PLATFORM.getPlatformName();
     }
 
-    /** @return true if the tests run on Forge */
-    public static boolean isForge() {
-        return FORGE.equals(current());
-    }
-
     /** @return true if the tests run on Fabric */
     public static boolean isFabric() {
         return FABRIC.equals(current());
