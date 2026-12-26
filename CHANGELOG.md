@@ -3,6 +3,10 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [this versioning scheme](https://gist.github.com/cech12/69319028e88c50349a6b044000a6607b).
 
+## [Unreleased]
+### Fixed
+- ceramic shears dropped the vines of the plant blocks of twisting and weeping vines only randomly, because Forge does not replace their loot tables with its shears tool action (Forge)
+
 ## [1.21.11-3.7.1.1] - 2026-11-16
 ### Changed
 - updated to Forge 61.1.4 (fixes carving pumpkins with shears on Forge)
