@@ -213,7 +213,7 @@ config file. On Forge, setting the value also saves the server config file in `f
 | Beehives and bee nests that are not full (honey level 0 - 4) are not harvested and the shears are not damaged | `block/does_not_harvest_beehives_without_honey` |
 | Cutting a tripwire disarms it (fixed 1.17.1-1.5.0.1) | `block/disarms_tripwire`, control test `block/tripwire_triggers_without_shears` |
 | Using shears on a plant tip stops its growth like vanilla shears, for every growing plant (twisting and weeping vines, cave vines, kelp, ...) | `block/stops_growth_of_plant_tips` |
-| Every vanilla block whose loot table checks for shears drops the expected item with ceramic shears, in every block state that drops something (35 blocks in 26.3: all leaves, short/tall grass, fern, large fern, short/tall dry grass, bush, dead bush, seagrass, tall seagrass, nether sprouts, hanging roots, pale hanging moss, small dripleaf, glow lichen, vine, cobweb, twisting/weeping vines and their plant blocks). Every state is rolled with 16 fixed seeds (spread, because small consecutive seeds give almost the same first random value); with shears every seed must drop the same, so a failure is also noticed for the vines, which drop themselves with 33% without shears. Only the item is checked, not the count. The list of expected items must be complete: the vanilla blocks whose loot table mentions shears (on Forge/NeoForge as their shears tool action `shears_dig`) must be exactly the listed blocks. Blocks of other mods are intentionally not covered | `block/drops_like_vanilla_shears` |
+| Every vanilla block whose loot table checks for shears drops the expected item with ceramic shears, in every block state that drops something (35 blocks in 26.4.1: all leaves, short/tall grass, fern, large fern, short/tall dry grass, bush, dead bush, seagrass, tall seagrass, nether sprouts, hanging roots, pale hanging moss, small dripleaf, glow lichen, vine, cobweb, twisting/weeping vines and their plant blocks). Every state is rolled with 16 fixed seeds (spread, because small consecutive seeds give almost the same first random value); with shears every seed must drop the same, so a failure is also noticed for the vines, which drop themselves with 33% without shears. Only the item is checked, not the count. The list of expected items must be complete: the vanilla blocks whose loot table mentions shears (on Forge/NeoForge as their shears tool action `shears_dig`) must be exactly the listed blocks. Blocks of other mods are intentionally not covered | `block/drops_like_vanilla_shears` |
 | Breaking leaves, cobweb, grass, fern, dead bush and glow lichen (#11) drops them and damages the shears | `block/breaking_drops_shearable_blocks` |
 
 ### Dispenser
@@ -265,7 +265,7 @@ Currently none.
 ### Checked against the Minecraft Wiki
 
 The feature list was checked against the [Minecraft Wiki page about shears](https://minecraft.wiki/w/Shears) (all
-uses and the complete version history up to 26.3). Vanilla behavior that does not depend on the kind of shears is not
+uses and the complete version history up to 26.4.1). Vanilla behavior that does not depend on the kind of shears is not
 tested separately: pumpkin face direction, bees getting angry, sounds, the "used" statistic (carving a pumpkin counts
 for vanilla shears on all loaders, `PumpkinBlock` names `Items.SHEARS` directly; accepted), loot of chests and villager trades of vanilla
 shears.
